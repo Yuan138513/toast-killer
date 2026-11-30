@@ -38,6 +38,7 @@ if ([string]::IsNullOrWhiteSpace($plain)) { Fail "token 不能为空" }
 
 $url = "https://${user}:${plain}@github.com/${user}/${repo}.git"
 $clean = "https://github.com/${user}/${repo}.git"
+$web = "https://github.com/${user}/${repo}"
 
 # 3. 推送（合并 stderr，方便识别错误）
 & $git remote remove origin 2>$null | Out-Null
@@ -71,7 +72,7 @@ token 少了 workflow 权限。
 }
 
 Write-Host ""
-Write-Host "✓ 完成：$clean" -ForegroundColor Green
+Write-Host "✓ 完成：$web" -ForegroundColor Green
 Write-Host "正在打开 Actions 页面，等 2-3 分钟，产物在 Artifacts。" -ForegroundColor Green
-Start-Process "$clean/actions"
+Start-Process "$web/actions"
 Read-Host "按回车关闭"
