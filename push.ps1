@@ -39,17 +39,35 @@ if ([string]::IsNullOrWhiteSpace($plain)) { Fail "token 不能为空" }
 $url = "https://${user}:${plain}@github.com/${user}/${repo}.git"
 $clean = "https://github.com/${user}/${repo}.git"
 
-# 3. 推送
+# 3. 推送（合并 stderr，方便识别错误）
 & $git remote remove origin 2>$null | Out-Null
 & $git remote add origin $url
-& $git push -u origin main
+$out = & $git push -u origin main 2>&1
 $code = $LASTEXITCODE
+$out | ForEach-Object { Write-Host $_ }
 
 # 4. 抹掉 token
 & $git remote set-url origin $clean
 
 if ($code -ne 0) {
-    Fail "push 失败（退出码 $code）。常见原因：仓库还没创建 / 用户名或 token 不对 / token 没勾 repo / 仓库里已经有 README。把上面的报错发我。"
+    $text = ($out | Out-String)
+
+    if ($text -match 'without .workflow. scope') {
+        Fail @"
+token 少了 workflow 权限。
+去 https://github.com/settings/tokens 点开这个 token，勾上 workflow，点 Update token，再重跑。
+"@
+    }
+    if ($text -match 'Repository not found') {
+        Fail "仓库不存在：https://github.com/$user/$repo 先去网页建一个空仓库。"
+    }
+    if ($text -match 'Authentication failed|Invalid username or password|403') {
+        Fail "认证失败：用户名写错，或 token 失效/没勾 repo。"
+    }
+    if ($text -match 'rejected|fetch first') {
+        Fail "远程仓库不是空的（建仓库时勾了 README）。告诉我，我帮你处理。"
+    }
+    Fail "push 失败（退出码 $code），把上面的报错发我。"
 }
 
 Write-Host ""
