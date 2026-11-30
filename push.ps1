@@ -1,4 +1,4 @@
-# 一键推送到 GitHub（本机 PowerShell 运行）
+﻿# 一键推送到 GitHub（本机 PowerShell 运行）
 # 用法：双击同目录的 push.cmd
 
 $ErrorActionPreference = 'Continue'
