@@ -1,4 +1,4 @@
-﻿# 一键推送到 GitHub（本机 PowerShell 运行）
+﻿��键推送到 GitHub（本机 PowerShell 运行）
 # 用法：双击同目录的 push.cmd
 
 $ErrorActionPreference = 'Continue'
@@ -43,8 +43,17 @@ $web = "https://github.com/${user}/${repo}"
 # 3. 推送（合并 stderr，方便识别错误）
 & $git remote remove origin 2>$null | Out-Null
 & $git remote add origin $url
-$out = & $git push -u origin main 2>&1
-$code = $LASTEXITCODE
+
+# 国内直连 GitHub 443 经常被干扰：强制 HTTP/1.1、卡住就快速失败，并自动重试一次
+$out = @()
+$code = 1
+for ($i = 1; $i -le 2; $i++) {
+    Write-Host "第 $i 次推送..." -ForegroundColor DarkGray
+    $out = & $git -c http.version=HTTP/1.1 -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 push -u origin main 2>&1
+    $code = $LASTEXITCODE
+    if ($code -eq 0) { break }
+    Start-Sleep -Seconds 2
+}
 $out | ForEach-Object { Write-Host $_ }
 
 # 4. 抹掉 token
