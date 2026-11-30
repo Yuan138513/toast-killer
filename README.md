@@ -33,7 +33,7 @@
 推送后 GitHub Actions 自动构建，产物在运行页面的 **Artifacts**
 （`toast-killer-apk`）。
 
-本地构建需要 JDK 17 + Android SDK：
+本地构建需要 JDK 21 + Android SDK 37（AGP 9.x）：
 
 ```bash
 gradle assembleRelease
