@@ -1,4 +1,4 @@
-package com.gdzq.toastkiller;
+package com.toastkiller;
 
 import android.content.Context;
 

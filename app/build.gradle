@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'com.gdzq.toastkiller'
+    namespace 'com.toastkiller'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.gdzq.toastkiller"
+        applicationId "com.toastkiller"
         minSdk 26
         targetSdk 34
         versionCode 1

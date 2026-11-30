@@ -31,7 +31,7 @@
 ## 构建
 
 推送后 GitHub Actions 自动构建，产物在运行页面的 **Artifacts**
-（`gdzq-toast-killer-apk`）。
+（`toast-killer-apk`）。
 
 本地构建需要 JDK 17 + Android SDK：
 

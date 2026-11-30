@@ -15,5 +15,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = 'gdzq-toast-killer'
+rootProject.name = 'toast-killer'
 include ':app'
