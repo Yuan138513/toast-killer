@@ -1,45 +1,57 @@
-# 金阳光去后台提示（LSPosed 模块）
+# 后台运行提示拦截（LSPosed 模块）
 
-屏蔽「光大证券金阳光」切到后台时自己弹出的 Toast：
+拦截各应用切到后台时自己弹出的 Toast，例如：
 
 > 光大证券金阳光已进入后台运行
 
 ## 原理
 
-用 root + frida 抓到的调用链表明，这条提示是 App 进程自己调用
+用 root + frida 抓过调用链：这类提示是 **App 进程自己**调用
 `Toast.makeText(Context, CharSequence, int)` 弹出的（SystemUI 只负责渲染），
-所以 hosts / 去广告模块 / AppOps 都拦不住。
+所以 hosts、去广告模块、AppOps 都拦不住，只能 hook。
 
-模块在 App 进程里 hook 两个方法：
+模块在作用域内的每个应用进程里 hook 两个方法：
 
-1. `Toast.makeText`：把 Toast 对象和文案记进一个 `WeakHashMap`；
-2. `Toast.show`：如果文案包含「进入后台运行」，直接 `setResult(null)` 丢弃。
+1. `Toast.makeText`：把 Toast 对象与文案记进一个 `WeakHashMap`；
+2. `Toast.show`：文案命中关键字就 `setResult(null)` 丢弃，其余 Toast 正常显示。
 
-只对 `com.hundsun.stockwinner.gdzq` 生效，其他应用不受影响。
+不绑定包名，**作用域完全由用户在 LSPosed 里勾选**。
+
+## 默认关键字
+
+在 `Hook.java` 的 `KEYWORDS` 里，可自行增删：
+
+```
+进入后台运行
+已到后台运行
+切换到后台运行
+后台运行中
+```
 
 ## 构建
 
-推送到 GitHub 后，Actions 会自动构建，产物在每次运行页面的 **Artifacts**
-里（`gdzq-toast-killer-apk`）。
+推送后 GitHub Actions 自动构建，产物在运行页面的 **Artifacts**
+（`gdzq-toast-killer-apk`）。
 
 本地构建需要 JDK 17 + Android SDK：
 
 ```bash
 gradle assembleRelease
-# 产物：app/build/outputs/apk/release/app-release.apk
+# app/build/outputs/apk/release/app-release.apk
 ```
 
-## 安装
+## 安装与使用
 
-1. 手机已 root，并装好 LSPosed（本仓库只提供模块，不含 LSPosed）；
-2. 安装构建出的 APK；
-3. 打开 LSPosed → 模块 → 启用「金阳光去后台提示」；
-4. 作用域勾选「光大证券金阳光」（`com.hundsun.stockwinner.gdzq`）；
-5. 强制停止金阳光，重新打开，切后台验证。
+1. 手机已 root，并装好 LSPosed；
+2. 安装 APK；
+3. LSPosed → 模块 → 启用「后台运行提示拦截」；
+4. 作用域里**勾选你想生效的应用**（比如光大证券金阳光）；
+5. 强制停止目标应用，重新打开，切后台验证。
 
-日志过滤 `GDZQ` 可以看到 hook 是否生效。
+日志过滤 `ToastKiller` 可看到丢弃记录。
 
 ## 注意
 
-- 只匹配「进入后台运行」这一个文案，App 其他 Toast 不受影响；
-- 如果 App 更新后改了文案或改用自定义 view，需要同步调整 `Hook.java` 里的 `KEYWORD`。
+- 只匹配文案，不改动应用逻辑；
+- 若某应用的提示改成了自定义 View 或换用别的文案，需要相应调整 `KEYWORDS`；
+- 不建议把系统应用全部勾上，避免误伤系统提示（模块本身已跳过 `android` 与 `com.android.systemui`）。

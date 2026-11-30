@@ -4,20 +4,17 @@
     <application
         android:allowBackup="false"
         android:icon="@android:drawable/sym_def_app_icon"
-        android:label="金阳光去后台提示">
+        android:label="后台运行提示拦截">
 
         <meta-data
             android:name="xposedmodule"
             android:value="true" />
         <meta-data
             android:name="xposeddescription"
-            android:value="屏蔽光大证券金阳光「已进入后台运行」Toast" />
+            android:value="拦截各应用「已进入后台运行」类 Toast，作用域由用户在 LSPosed 中自行勾选" />
         <meta-data
             android:name="xposedminversion"
             android:value="93" />
-        <meta-data
-            android:name="xposedscope"
-            android:resource="@array/xposedscope" />
     </application>
 
 </manifest>
